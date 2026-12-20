@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#1f6f5c">
+  <title>保险客户续保跟进台账 · 网页原型</title>
+  <link rel="stylesheet" href="css/style.css?v=2">
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header-title">
+      <span id="headerTitle">续保跟进台账</span>
+      <span class="header-badge">本地原型 · 数据不出本机</span>
+    </div>
+    <button class="ghost-btn" id="btnComplianceTop" type="button">合规说明</button>
+  </header>
+
+  <main id="main" class="app-main">
+
+    <!-- ===== 视图：首页待办 ===== -->
+    <section id="view-home" class="view" data-view="home">
+      <div id="homeSummary" class="summary-cards"></div>
+
+      <div class="section-head">
+        <h2>待跟进保单（按下次跟进日期优先，其次到期剩余天数）</h2>
+      </div>
+      <div id="homePolicyList" class="card-list"></div>
+
+      <div class="section-head">
+        <h2>其他待跟进记录（咨询 / 商机 / 回访）</h2>
+      </div>
+      <div id="homeRecordList" class="card-list"></div>
+
+      <div class="home-note" id="homeReminderNote"></div>
+    </section>
+
+    <!-- ===== 视图：客户保单 ===== -->
+    <section id="view-policies" class="view" data-view="policies">
+      <div class="toolbar">
+        <input type="search" id="policySearch" placeholder="搜索姓名 / 联系方式 / 保单号 / 产品" class="search-input">
+        <select id="policyCategoryFilter" class="select-input">
+          <option value="">全部类别</option>
+        </select>
+        <select id="policySort" class="select-input">
+          <option value="daysLeft">按到期剩余天数</option>
+          <option value="followDate">按下次跟进日期</option>
+          <option value="status">按跟进状态</option>
+        </select>
+      </div>
+      <div id="policyList" class="card-list"></div>
+      <button class="fab" id="btnAddPolicy" type="button" aria-label="新增保单记录">＋</button>
+    </section>
+
+    <!-- ===== 视图：业务记录 ===== -->
+    <section id="view-records" class="view" data-view="records">
+      <div id="recordTabs" class="sub-tabs"></div>
+      <div class="toolbar">
+        <input type="search" id="recordSearch" placeholder="搜索姓名 / 联系方式 / 保单号 / 关键词" class="search-input">
+      </div>
+      <div id="recordList" class="card-list"></div>
+      <button class="fab" id="btnAddRecord" type="button" aria-label="新增业务记录">＋</button>
+    </section>
+
+    <!-- ===== 视图：素材库 ===== -->
+    <section id="view-materials" class="view" data-view="materials">
+      <div class="toolbar">
+        <select id="materialStatusFilter" class="select-input">
+          <option value="">全部状态</option>
+        </select>
+        <select id="materialCategoryFilter" class="select-input">
+          <option value="">全部险种类别</option>
+        </select>
+      </div>
+      <div id="materialList" class="card-list"></div>
+      <button class="fab" id="btnAddMaterial" type="button" aria-label="新增素材记录">＋</button>
+    </section>
+
+    <!-- ===== 视图：数据管理 ===== -->
+    <section id="view-settings" class="view" data-view="settings">
+      <div class="settings-group">
+        <h2>本地数据存档</h2>
+        <p class="muted">所有记录仅保存在当前浏览器 localStorage 中，不提交到任何外部服务；清除浏览器数据会同时清除本台账，请先导出备份。</p>
+        <div class="btn-row">
+          <button class="primary-btn" id="btnExportJSON" type="button">导出全部 JSON 备份</button>
+          <button class="primary-btn" id="btnExportCSV" type="button">导出当前视图 CSV</button>
+        </div>
+        <div class="btn-row">
+          <label class="file-btn">
+            导入 JSON / CSV
+            <input type="file" id="importFile" accept=".json,.csv" hidden>
+          </label>
+          <select id="importTarget" class="select-input">
+            <option value="">CSV 导入到：请选择记录表</option>
+          </select>
+        </div>
+        <div class="btn-row">
+          <button class="danger-btn" id="btnClearData" type="button">清空本地全部数据</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h2>浏览器提醒</h2>
+        <p class="muted">页面内自动计算待跟进、临期与逾期事项；可申请浏览器通知权限。页面关闭后浏览器后台通知能力受限，本应用不会自动外呼、自动群发、自动提交投保或缴费支付。</p>
+        <div class="btn-row">
+          <button class="primary-btn" id="btnNotifyPerm" type="button">申请通知权限</button>
+          <span id="notifyStatus" class="muted"></span>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h2>合规说明与免责声明</h2>
+        <p class="muted">保险责任、保额、保费、免责条款、等待期、续保条件及承保/理赔结论，均以正式保险条款、投保单、保险公司业务系统及核保/理赔结论为准。</p>
+        <div class="btn-row">
+          <button class="ghost-btn" id="btnCompliance" type="button">查看完整合规口径</button>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <h2>版本与后续路径</h2>
+        <div id="aboutVersion" class="muted"></div>
+      </div>
+    </section>
+
+    <!-- ===== 视图：合规说明 ===== -->
+    <section id="view-compliance" class="view" data-view="compliance">
+      <div id="complianceBody" class="compliance-body"></div>
+      <button class="ghost-btn" id="btnComplianceBack" type="button">返回上一页</button>
+    </section>
+  </main>
+
+  <!-- 底部导航 -->
+  <nav class="bottom-nav" id="bottomNav">
+    <button class="nav-item" data-nav="home" type="button">
+      <span class="nav-icon">📋</span><span class="nav-label">待办</span>
+    </button>
+    <button class="nav-item" data-nav="policies" type="button">
+      <span class="nav-icon">🛡️</span><span class="nav-label">保单</span>
+    </button>
+    <button class="nav-item" data-nav="records" type="button">
+      <span class="nav-icon">📝</span><span class="nav-label">记录</span>
+    </button>
+    <button class="nav-item" data-nav="materials" type="button">
+      <span class="nav-icon">🎨</span><span class="nav-label">素材</span>
+    </button>
+    <button class="nav-item" data-nav="settings" type="button">
+      <span class="nav-icon">⚙️</span><span class="nav-label">管理</span>
+    </button>
+  </nav>
+
+  <!-- 新增 / 编辑弹窗 -->
+  <div class="modal-mask" id="modalMask" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-head">
+        <h3 id="modalTitle">新增记录</h3>
+        <button class="icon-btn" id="btnModalClose" type="button" aria-label="关闭">✕</button>
+      </div>
+      <form id="recordForm" class="modal-body" novalidate></form>
+      <div class="modal-foot">
+        <button class="ghost-btn" id="btnModalCancel" type="button">取消</button>
+        <button class="primary-btn" id="btnModalSave" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toastBox" class="toast-box"></div>
+
+  <script src="js/data.js?v=2"></script>
+  <script src="js/app.js?v=2"></script>
+</body>
+</html>
